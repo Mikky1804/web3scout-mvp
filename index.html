@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Web3Scout</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #f1f5f9;
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    header {
+      padding: 32px 20px;
+      text-align: center;
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border-bottom: 1px solid #334155;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    header h1 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .container {
+      padding: 32px 20px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .search-section {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    input,
+    select {
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: #f1f5f9;
+      font-size: 14px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input::placeholder {
+      color: #94a3b8;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    input {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    select {
+      min-width: 150px;
+    }
+
+    button {
+      padding: 12px 24px;
+      border-radius: 8px;
+      border: none;
+      background: #3b82f6;
+      color: white;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s, box-shadow 0.2s;
+    }
+
+    button:hover {
+      background: #2563eb;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+
+    button:active {
+      background: #1d4ed8;
+    }
+
+    .results-header {
+      font-size: 16px;
+      color: #cbd5e1;
+      margin-bottom: 20px;
+    }
+
+    #jobList {
+      display: grid;
+      gap: 16px;
+    }
+
+    .job-card {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      padding: 24px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+    }
+
+    .job-card:hover {
+      border-color: #3b82f6;
+      box-shadow: 0 8px 24px rgba(59, 130, 246, 0.15);
+      transform: translateY(-2px);
+    }
+
+    .job-card h3 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #f1f5f9;
+    }
+
+    .job-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+
+    .project-name {
+      color: #3b82f6;
+      font-weight: 600;
+    }
+
+    .category-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 6px;
+      background: #334155;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .category-badge.developer {
+      background: #1e3a8a;
+      color: #93c5fd;
+    }
+
+    .category-badge.design {
+      background: #5b21b6;
+      color: #e9d5ff;
+    }
+
+    .category-badge.marketing {
+      background: #7c2d12;
+      color: #fbdab9;
+    }
+
+    .category-badge.research {
+      background: #164e63;
+      color: #a5f3fc;
+    }
+
+    .category-badge.bounty {
+      background: #2d5016;
+      color: #dcfce7;
+    }
+
+    .category-badge.grant {
+      background: #3d0a1f;
+      color: #fbcfe8;
+    }
+
+    .job-description {
+      color: #cbd5e1;
+      margin-bottom: 16px;
+      font-size: 15px;
+    }
+
+    .apply-btn {
+      display: inline-block;
+      padding: 10px 20px;
+      background: #22c55e;
+      color: white;
+      text-decoration: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      transition: background-color 0.2s, box-shadow 0.2s;
+      border: none;
+      cursor: pointer;
+    }
+
+    .apply-btn:hover {
+      background: #16a34a;
+      box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: #94a3b8;
+    }
+
+    .empty-state p {
+      font-size: 16px;
+    }
+
+    @media (max-width: 600px) {
+      header h1 {
+        font-size: 22px;
+      }
+
+      .search-section {
+        flex-direction: column;
+      }
+
+      input,
+      select {
+        width: 100%;
+      }
+
+      .job-card {
+        padding: 16px;
+      }
+
+      .job-card h3 {
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>🚀 Web3Scout</h1>
+    <p style="color: #94a3b8; margin-top: 8px; font-size: 14px;">Discover Web3 Opportunities</p>
+  </header>
+
+  <div class="container">
+    <div class="search-section">
+      <input type="text" id="searchInput" placeholder="Search jobs (e.g., Solidity, Marketing)" />
+      <select id="categoryFilter">
+        <option value="All">All Categories</option>
+        <option value="Developer">Developer</option>
+        <option value="Design">Design</option>
+        <option value="Marketing">Marketing</option>
+        <option value="Research">Research</option>
+        <option value="Bounty">Bounty</option>
+        <option value="Grant">Grant</option>
+      </select>
+      <button onclick="filterJobs()">Search</button>
+    </div>
+
+    <div class="results-header" id="resultsHeader"></div>
+    <div id="jobList"></div>
+  </div>
+
+  <script>
+    const jobs = [
+      {
+        title: "Solidity Smart Contract Developer",
+        project: "DeFi Labs",
+        description: "Build and audit smart contracts for DeFi protocols. Experience with OpenZeppelin and security best practices required.",
+        category: "Developer",
+        link: "#"
+      },
+      {
+        title: "Web3 Community Manager",
+        project: "NFTVerse",
+        description: "Manage Discord and grow community engagement. Build relationships with collectors and creators in the Web3 space.",
+        category: "Marketing",
+        link: "#"
+      },
+      {
+        title: "DAO Research Analyst",
+        project: "GovernX",
+        description: "Analyze governance proposals and tokenomics models. Provide strategic insights on protocol development and treasury management.",
+        category: "Research",
+        link: "#"
+      },
+      {
+        title: "Hackathon Bounty – Frontend Build",
+        project: "ChainBuild",
+        description: "Build a responsive dApp UI and earn rewards. Create engaging interfaces for blockchain interactions.",
+        category: "Bounty",
+        link: "#"
+      },
+      {
+        title: "Rust Blockchain Developer",
+        project: "Anchor Protocol",
+        description: "Develop high-performance blockchain components using Rust. Work on core protocol improvements.",
+        category: "Developer",
+        link: "#"
+      },
+      {
+        title: "UI/UX Designer – Web3",
+        project: "SwapHub",
+        description: "Design intuitive interfaces for decentralized exchanges. Create design systems and brand guidelines.",
+        category: "Design",
+        link: "#"
+      },
+      {
+        title: "Growth Marketing Specialist",
+        project: "TokenFlow",
+        description: "Launch marketing campaigns and partnerships. Drive user acquisition and community growth.",
+        category: "Marketing",
+        link: "#"
+      },
+      {
+        title: "Blockchain Security Researcher",
+        project: "VaultSec",
+        description: "Research and identify vulnerabilities in smart contracts. Publish security findings and best practices.",
+        category: "Research",
+        link: "#"
+      },
+      {
+        title: "Bug Bounty – DeFi Protocol",
+        project: "LiquidStake",
+        description: "Find and report security vulnerabilities. Earn rewards based on severity and impact.",
+        category: "Bounty",
+        link: "#"
+      },
+      {
+        title: "Web3 Infrastructure Grant",
+        project: "EcosystemFund",
+        description: "Build essential Web3 tools and infrastructure. Apply for funding to support your project.",
+        category: "Grant",
+        link: "#"
+      }
+    ];
+
+    function getCategoryClass(category) {
+      return category.toLowerCase();
+    }
+
+    function displayJobs(filteredJobs) {
+      const jobList = document.getElementById("jobList");
+      const resultsHeader = document.getElementById("resultsHeader");
+
+      if (filteredJobs.length === 0) {
+        jobList.innerHTML = `
+          <div class="empty-state">
+            <p>No opportunities found. Try adjusting your search filters.</p>
+          </div>
+        `;
+        resultsHeader.innerHTML = "";
+        return;
+      }
+
+      resultsHeader.innerHTML = `Showing ${filteredJobs.length} opportunity${filteredJobs.length !== 1 ? "ies" : ""}`;
+      jobList.innerHTML = "";
+
+      filteredJobs.forEach((job) => {
+        const categoryClass = getCategoryClass(job.category);
+        jobList.innerHTML += `
+          <div class="job-card">
+            <h3>${escapeHtml(job.title)}</h3>
+            <div class="job-meta">
+              <span class="project-name">${escapeHtml(job.project)}</span>
+              <span class="category-badge ${categoryClass}">${job.category}</span>
+            </div>
+            <p class="job-description">${escapeHtml(job.description)}</p>
+            <a class="apply-btn" href="${job.link}" target="_blank">Apply Now</a>
+          </div>
+        `;
+      });
+    }
+
+    function filterJobs() {
+      const searchValue = document.getElementById("searchInput").value.toLowerCase();
+      const categoryValue = document.getElementById("categoryFilter").value;
+
+      const filtered = jobs.filter((job) => {
+        const matchesSearch =
+          job.title.toLowerCase().includes(searchValue) ||
+          job.description.toLowerCase().includes(searchValue) ||
+          job.project.toLowerCase().includes(searchValue);
+
+        const matchesCategory = categoryValue === "All" || job.category === categoryValue;
+
+        return matchesSearch && matchesCategory;
+      });
+
+      displayJobs(filtered);
+    }
+
+    function escapeHtml(text) {
+      const map = {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      };
+      return text.replace(/[&<>"']/g, (m) => map[m]);
+    }
+
+    document.getElementById("searchInput").addEventListener("keypress", (e) => {
+      if (e.key === "Enter") filterJobs();
+    });
+
+    document.getElementById("categoryFilter").addEventListener("change", filterJobs);
+
+    displayJobs(jobs);
+  </script>
+</body>
+</html>
